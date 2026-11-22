@@ -6,6 +6,8 @@ and `sitemap.xml`. No Panel preview, no AI — just the fields and the output.
 
 ## Installation
 
+Requires Kirby 5.2+ and PHP 8.2–8.6.
+
 ```bash
 composer require e9li/kirby-seo
 ```
