@@ -7,30 +7,32 @@
  * @var \Kirby\Cms\App $kirby
  * @var \Kirby\Cms\Page $page
  * @var \Kirby\Cms\Site $site
+ * @var array<string, string>|null $seo
  */
 
 use E9li\Seo\Meta;
 
-$meta = Meta::for($page);
+$meta = Meta::for($page, is_array($seo ?? null) ? $seo : []);
 $languages = $kirby->languages();
+$canonical = $meta->canonicalUrl();
 ?>
 <title><?= html($meta->title()) ?></title>
 <?php if (($description = $meta->description()) !== ''): ?>
 <meta name="description" content="<?= html($description) ?>">
 <?php endif ?>
-<link rel="canonical" href="<?= $meta->canonicalUrl() ?>">
+<link rel="canonical" href="<?= html($canonical) ?>">
 <?php if (($robots = $meta->robotsString()) !== ''): ?>
 <meta name="robots" content="<?= $robots ?>">
 <?php endif ?>
 <?php foreach ($languages as $language): ?>
-<link rel="alternate" hreflang="<?= $language->code() ?>" href="<?= Meta::canonicalUrlFor($page, $language->code()) ?>">
+<link rel="alternate" hreflang="<?= $language->code() ?>" href="<?= html($meta->hasCanonicalOverride() ? $canonical : Meta::canonicalUrlFor($page, $language->code())) ?>">
 <?php endforeach ?>
 <?php if ($languages->count() > 0 && ($defaultLanguage = $kirby->defaultLanguage())): ?>
-<link rel="alternate" hreflang="x-default" href="<?= Meta::canonicalUrlFor($page, $defaultLanguage->code()) ?>">
+<link rel="alternate" hreflang="x-default" href="<?= html($meta->hasCanonicalOverride() ? $canonical : Meta::canonicalUrlFor($page, $defaultLanguage->code())) ?>">
 <?php endif ?>
 <meta property="og:title" content="<?= html($meta->ogTitle()) ?>">
 <meta property="og:type" content="<?= $meta->ogType() ?>">
-<meta property="og:url" content="<?= $meta->canonicalUrl() ?>">
+<meta property="og:url" content="<?= html($canonical) ?>">
 <meta property="og:site_name" content="<?= html($meta->ogSiteName()) ?>">
 <?php if (($ogDescription = $meta->ogDescription()) !== ''): ?>
 <meta property="og:description" content="<?= html($ogDescription) ?>">

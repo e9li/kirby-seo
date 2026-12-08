@@ -6,11 +6,12 @@
  * @var \Kirby\Cms\App $kirby
  * @var \Kirby\Cms\Page $page
  * @var \Kirby\Cms\Site $site
+ * @var array<string, string>|null $seo
  */
 
 use E9li\Seo\Meta;
 
-$meta = Meta::for($page);
+$meta = Meta::for($page, is_array($seo ?? null) ? $seo : []);
 $schemas = [];
 
 if (Meta::option('schemas.organization', true)) {

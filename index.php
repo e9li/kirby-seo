@@ -65,8 +65,8 @@ App::plugin('e9li/kirby-seo', [
         'ru' => require __DIR__ . '/translations/ru.php',
     ],
     'pageMethods' => [
-        'meta' => function () {
-            return Meta::for($this);
+        'meta' => function (array $overrides = []) {
+            return Meta::for($this, $overrides);
         },
     ],
     'routes' => [
@@ -76,7 +76,7 @@ App::plugin('e9li/kirby-seo', [
             'language' => '*',
             'action' => function () {
                 if (!Meta::option('robots.enabled', true)) {
-                    $this->next();
+                    return $this->next();
                 }
 
                 $content = Meta::option('robots.content');
@@ -105,7 +105,7 @@ App::plugin('e9li/kirby-seo', [
             'language' => '*',
             'action' => function () {
                 if (!Meta::option('sitemap.enabled', true)) {
-                    $this->next();
+                    return $this->next();
                 }
 
                 $kirby = App::instance();

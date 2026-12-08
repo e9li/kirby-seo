@@ -39,19 +39,76 @@ In templates you can also use the page method: `$page->meta()->title()`,
 `$page->meta()->ogImageUrl()`, `$page->meta()->robots()` …
 (see `src/Meta.php`).
 
+## Virtual pages
+
+`Meta::for($page, $overrides)`, `$page->meta($overrides)` and the `seo/head`
+snippet accept an optional array for pages that are not content pages (a shop
+product, a vehicle, a shared news URL). A value is used only when it is a
+non-empty string. An empty string falls through to the fields and templates.
+
+| Key | Used as |
+| --- | --- |
+| `title` | `<title>` and the Open Graph title when no OG title is set |
+| `description` | meta description |
+| `canonical` | canonical link, `og:url`, and every hreflang |
+| `image` | `og:image` and `twitter:image`, without width and height |
+| `ogTitle` | Open Graph title, before the site `ogTemplate` |
+
+```php
+<?php snippet('seo/head', ['seo' => [
+    'title' => $product->title() . ' - ' . $site->title(),
+    'description' => $description,
+    'canonical' => 'https://example.com/shop/product',
+    'image' => $imageUrl, // empty string keeps the page or site image
+    'ogTitle' => $product->title(),
+]]) ?>
+```
+
+```php
+$meta = $page->meta([
+    'canonical' => 'https://example.com/news/artikel/example',
+]);
+```
+
+When `canonical` is set, the canonical link, `og:url` and every `hreflang`
+alternate use that URL. When `image` is a URL string, the snippet emits
+`og:image` and `twitter:image` and omits `og:image:width` and `og:image:height`.
+
 ## Fallback logic
 
 | Output | Page | Site | Fallback |
 | --- | --- | --- | --- |
 | `<title>` | `metaTitle` | `metaTemplate` pattern | `defaultTitleTemplate` option |
 | description | `metaDescription` | `metaDescription` | – |
-| OG title | – | `ogTemplate` pattern | meta title |
+| OG title | `og_title` (full title) | `ogTemplate` pattern | meta title |
 | OG description | `ogDescription` | `ogDescription` | meta description |
 | OG image | `ogImage` | `ogImage` | – |
 | robots | `robotsIndex` … (`default/true/false`) | site value | allow |
 
 Title templates support `{{ page.title }}`, `{{ site.title }}` and `{{ separator }}`.
 Shipped languages: `de`, `de-ch`, `en`, `fr`, `it`, `ru`.
+
+## Meta Knight fields
+
+Snake_case fields from diesdasdigital/meta-knight are read only when the
+matching field is empty.
+
+| Stored field | Used as |
+| --- | --- |
+| `meta_title` | `metaTitle` |
+| `meta_description` | `metaDescription` |
+| `og_description` | `ogDescription` |
+| `og_site_name` | `ogSiteName` |
+| `og_image` | `ogImage` file |
+| `og_title` | the full Open Graph title, before `ogTemplate` |
+
+`robots_noindex`, `robots_nofollow`, `robots_noarchive`, `robots_noimageindex`
+and `robots_nosnippet` keep Meta Knight's polarity. `enabled` turns the `no*`
+directive on, `disabled` allows it, and `default` or an empty value falls
+through to the camelCase field (`robotsIndex`, …) and then the site setting.
+
+`sameAs()` also reads the site fields `facebook_url`, `instagram_url` and
+`linkedin_url`, and skips a URL already present in `socialMedia`.
 
 ## Options (`config.php`)
 
@@ -63,11 +120,11 @@ return [
     'e9li.kirby-seo.ogImage' => ['width' => 1200, 'height' => 630],
     'e9li.kirby-seo.ogType' => 'website',
     'e9li.kirby-seo.robots' => [
-        'enabled' => true,
+        'enabled' => true, // false hands robots.txt to the next route
         'content' => null, // string or array of lines
     ],
     'e9li.kirby-seo.sitemap' => [
-        'enabled' => true,
+        'enabled' => true, // false hands sitemap.xml to the next route
         'excludeTemplates' => ['error'],
         'excludePages' => [],
     ],
