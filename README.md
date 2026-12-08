@@ -1,12 +1,12 @@
 # e9li SEO
 
-Lightweight SEO for Kirby 5: an SEO tab for pages and the site, meta tags, Open Graph,
+Lightweight SEO for Kirby 5 and Kirby 6: an SEO tab for pages and the site, meta tags, Open Graph,
 Twitter Card, canonical and hreflang links, JSON-LD (Organization/WebSite), `robots.txt`
 and `sitemap.xml`. No Panel preview, no AI — just the fields and the output.
 
 ## Installation
 
-Requires Kirby 5.2+ and PHP 8.2–8.6.
+Requires Kirby 5.2+ or Kirby 6.0+, and PHP 8.2–8.6.
 
 ```bash
 composer require e9li/kirby-seo
@@ -51,6 +51,7 @@ In templates you can also use the page method: `$page->meta()->title()`,
 | robots | `robotsIndex` … (`default/true/false`) | site value | allow |
 
 Title templates support `{{ page.title }}`, `{{ site.title }}` and `{{ separator }}`.
+Shipped languages: `de`, `de-ch`, `en`, `fr`, `it`, `ru`.
 
 ## Options (`config.php`)
 

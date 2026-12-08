@@ -9,9 +9,12 @@ columns:
               numbered: false
           metaTemplate:
               label: e9li.seo.metaTemplate.label
+              # Help text keeps {{ }} as HTML entities. A literal brace
+              # pair is evaluated as a Kirby query, twice on Kirby 5
+              # once the field has a value.
               help: e9li.seo.metaTemplate.help
               type: text
-              placeholder: "{{ page.title }} | {{ site.title }}"
+              placeholder: e9li.seo.metaTemplate.placeholder
           metaDescription:
               label: e9li.seo.metaDescription.label
               help: e9li.seo.metaDescription.help
@@ -29,7 +32,7 @@ columns:
               label: e9li.seo.ogTemplate.label
               help: e9li.seo.ogTemplate.help
               type: text
-              placeholder: "{{ page.title }}"
+              placeholder: e9li.seo.ogTemplate.placeholder
           ogDescription:
               label: e9li.seo.ogDescription.label
               help: e9li.seo.ogDescription.help
